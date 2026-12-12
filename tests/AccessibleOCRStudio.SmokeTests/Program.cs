@@ -452,6 +452,20 @@ internal static class Program
         catch (InvalidOperationException) { failed = true; }
         Check(failed && File.ReadAllText(existingPdf) == "Existing output", "Failed searchable PDF creation preserves an existing output");
         Check(before.SetEquals(Directory.GetFileSystemEntries(temporaryRoot)), "Failed searchable PDF creation cleans up temporary files");
+        using (var cancelled = new CancellationTokenSource())
+        {
+            cancelled.Cancel();
+            var caughtCancellation = false;
+            try { new SearchablePdfService().CreateAsync(image, existingPdf, english, cancellationToken: cancelled.Token).GetAwaiter().GetResult(); }
+            catch (OperationCanceledException) { caughtCancellation = true; }
+            Check(caughtCancellation && File.ReadAllText(existingPdf) == "Existing output", "Cancelled searchable PDF creation preserves existing output");
+            Check(before.SetEquals(Directory.GetFileSystemEntries(temporaryRoot)), "Cancelled searchable PDF creation leaves no scratch files");
+        }
+        var completedSource = Path.Combine(temp, "completed-source.pdf");
+        File.WriteAllText(completedSource, "Completed output");
+        SearchablePdfService.CommitAsync(completedSource, existingPdf, CancellationToken.None).GetAwaiter().GetResult();
+        Check(File.ReadAllText(existingPdf) == "Completed output", "Successful searchable PDF commit replaces existing output");
+        Check(!Directory.EnumerateFiles(temp, ".TextBridge-*.tmp").Any(), "Successful searchable PDF commit leaves no staging file");
         failed = false;
         try { ocr.RecognizeAsync(image, new AppSettings { OcrLanguages = "aos_missing_language", Deskew = false, AutoRotate = false }).GetAwaiter().GetResult(); }
         catch (InvalidOperationException ex) { failed = ex.Message.Contains("aos_missing_language"); }

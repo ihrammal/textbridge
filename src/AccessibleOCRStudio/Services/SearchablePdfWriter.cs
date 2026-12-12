@@ -11,8 +11,9 @@ namespace AccessibleOCRStudio.Services;
 public static class SearchablePdfWriter
 {
     private static string Number(double value)=>value.ToString("0.######",CultureInfo.InvariantCulture);
-    public static void Write(string image,string output,OcrPageResult recognized)
+    public static void Write(string image,string output,OcrPageResult recognized, CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         BitmapSource bitmap;
         using(var source=File.OpenRead(image))
             bitmap=BitmapDecoder.Create(source,BitmapCreateOptions.PreservePixelFormat,BitmapCacheOption.OnLoad).Frames[0];
@@ -31,6 +32,7 @@ public static class SearchablePdfWriter
         var content=new StringBuilder(FormattableString.Invariant($"q {Number(width*scale)} 0 0 {Number(height*scale)} 0 0 cm /Im0 Do Q\n"));
         foreach(var line in recognized.Lines)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             if(string.IsNullOrEmpty(line.Text))continue;
             var rtl=line.Text.FirstOrDefault(char.IsLetter) is >= '\u0600' and <= '\u06ff';
             var formatted=new FormattedText(line.Text,CultureInfo.GetCultureInfo(rtl?"ar":"fr"),rtl?FlowDirection.RightToLeft:FlowDirection.LeftToRight,new Typeface("Arial"),100,Brushes.Black,1);
@@ -70,6 +72,7 @@ public static class SearchablePdfWriter
             Ascii("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"),
             StreamObject(string.Empty,Ascii(content.ToString()))
         };
+        cancellationToken.ThrowIfCancellationRequested();
         using var destination=File.Create(output);
         destination.Write(Ascii("%PDF-1.7\n"));
         var offsets=new List<long>{0};

@@ -30,6 +30,6 @@ public sealed class OcrBackendService
             ? new WindowsOcrService().RecognizeAsync(image,settings,cancellationToken)
             : new PaddleOcrService().RecognizeAsync(image,settings,cancellationToken);
 
-    public Task CreatePdfPageAsync(string image,string output,OcrPageResult result)
-        => Task.Run(()=>SearchablePdfWriter.Write(image,output,result));
+    public Task CreatePdfPageAsync(string image,string output,OcrPageResult result, CancellationToken cancellationToken = default)
+        => Task.Run(() => SearchablePdfWriter.Write(image, output, result, cancellationToken), cancellationToken);
 }

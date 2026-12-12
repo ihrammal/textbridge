@@ -501,16 +501,50 @@ public partial class MainWindow : Window
         finally { if (lockedForInstall) _busy = false; _updating = false; DocumentText.IsEnabled = wasEnabled; ApplicationMenu.IsEnabled = true; }
     }
 
+    private CancellationTokenSource? _pdfExportCancellation;
+    private TaskCompletionSource? _pdfExportFinished;
+
     private async void ExportSearchablePdf_Click(object sender, RoutedEventArgs e)
     {
         if (_busy) return;
-        if (_currentFile is null) { DialogGuard.Show(this, ExperienceMessages.Get("openFirst", _settings.MessageLanguage), "TextBridge", MessageBoxButton.OK, MessageBoxImage.Information); return; }
+        var input = _currentFile;
+        if (input is null) { DialogGuard.Show(this, ExperienceMessages.Get("openFirst", _settings.MessageLanguage), "TextBridge", MessageBoxButton.OK, MessageBoxImage.Information); return; }
         var d = new SaveFileDialog { Filter = "Searchable PDF|*.pdf", DefaultExt = ".pdf", FileName = SuggestedName("searchable.pdf") };
         if (DialogGuard.Run(d.ShowDialog) != true) return;
         _busy = true;
-        try { var progress = new Progress<string>(m => StatusText.Text = m); await _searchablePdf.CreateAsync(_currentFile, d.FileName, _settings, progress); StatusText.Text = "Searchable PDF created."; }
+        using var cancellation = new CancellationTokenSource();
+        var finished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _pdfExportCancellation = cancellation;
+        _pdfExportFinished = finished;
+        var settings = System.Text.Json.JsonSerializer.Deserialize<AppSettings>(System.Text.Json.JsonSerializer.Serialize(_settings))!;
+        var output = d.FileName;
+        void Status(string message)
+        {
+            LiveRegionAnnouncements.SetSilently(StatusText, message);
+            if (_settings.AnnounceOcrProgress)
+                LiveRegionAnnouncements.Announce(StatusText, DocumentText, message);
+        }
+        try
+        {
+            Status(UiLanguage.T("Creating searchable PDF. Press Escape to cancel."));
+            var progress = new Progress<string>(message =>
+            {
+                if (ReferenceEquals(_pdfExportCancellation, cancellation) && !cancellation.IsCancellationRequested)
+                    LiveRegionAnnouncements.SetSilently(StatusText, message);
+            });
+            await Task.Run(() => _searchablePdf.CreateAsync(input, output, settings, progress, cancellation.Token));
+            Status(UiLanguage.T("Searchable PDF created."));
+        }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+        { Status(UiLanguage.T("Searchable PDF export cancelled. No output was changed.")); }
         catch (Exception ex) { DialogGuard.Show(this, ex.Message, "Searchable PDF Error", MessageBoxButton.OK, MessageBoxImage.Error); }
-        finally { _busy = false; }
+        finally
+        {
+            _pdfExportCancellation = null;
+            _pdfExportFinished = null;
+            _busy = false;
+            finished.TrySetResult();
+        }
     }
 
     private void ReportProblem_Click(object sender, RoutedEventArgs e) => ShowDialogReturningFocus(new ReportProblemWindow(_settings) { Owner = this });
@@ -682,6 +716,12 @@ public partial class MainWindow : Window
         {
             CloseMenuLevel(); e.Handled = true; return;
         }
+        if (key == Key.Escape && Keyboard.Modifiers == ModifierKeys.None && _pdfExportCancellation is { } export)
+        {
+            e.Handled = true;
+            export.Cancel();
+            return;
+        }
         if (key == Key.Escape && Keyboard.Modifiers == ModifierKeys.None && _recognitionCancellation is not null)
         {
             e.Handled = true;
@@ -759,6 +799,15 @@ public partial class MainWindow : Window
         _closing = true;
         try
         {
+            if (_pdfExportCancellation is { } export && _pdfExportFinished is { } pdfFinished)
+            {
+                var answer = DialogGuard.Show(this,
+                    UiLanguage.T("Cancel searchable PDF export and exit?"),
+                    UiLanguage.T("Searchable PDF"), MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
+                if (answer != MessageBoxResult.Yes) return;
+                if (!pdfFinished.Task.IsCompleted) export.Cancel();
+                await pdfFinished.Task;
+            }
             if (_recognitionCancellation is not null && !await ConfirmStopRecognitionAsync(true)) return;
             if (_busy) { StatusText.Text = UiLanguage.T("Wait for the current conversion to finish before closing."); return; }
             if (!await ConfirmUnsavedTextAsync()) return;
