@@ -99,7 +99,7 @@
   "Find Next": "البحث عن التالي",
   "Replace": "استبدال",
   "Replace All": "استبدال الكل",
-  "API and Privacy Settings": "إعدادات التحسين عبر الإنترنت والخصوصية",
+  "Online Correction and Privacy Settings": "إعدادات التحسين عبر الإنترنت والخصوصية",
   "API and privacy": "التحسين عبر الإنترنت والخصوصية",
   "Arabic, English and French OCR works offline, free of charge, without an account or API key. Optional online correction uses your own provider key. Free-tier quotas or paid charges may apply. Failures keep your local OCR text.": "يعمل استخراج النص بالعربية والإنجليزية والفرنسية محلياً ومجاناً للاستخدام غير التجاري دون حساب أو مفتاح خدمة. يستخدم التحسين الاختياري عبر الإنترنت مفتاحك الخاص، وقد يخضع لحدود مجانية أو رسوم. يُحتفظ بالنص المحلي إذا فشلت الخدمة.",
   "Offline only mode (recommended)": "منع إرسال النص إلى الإنترنت (موصى به)",

@@ -395,7 +395,7 @@ class ApiPrivacyDialog(AccessibleDialog):
     """Offline-only and document-sharing choices. Keys and online calls are a later stage."""
 
     def __init__(self, parent: Optional[wx.Window], announcer: Announcer, settings: Settings) -> None:
-        super().__init__(parent, tr("API and Privacy Settings"), announcer)
+        super().__init__(parent, tr("Online Correction and Privacy Settings"), announcer)
         self.settings = settings
         panel = wx.Panel(self)
         sizer = wx.BoxSizer(wx.VERTICAL)
