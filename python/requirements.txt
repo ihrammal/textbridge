@@ -1,0 +1,12 @@
+# TextBridge, Python version. Install with:  python -m pip install -r requirements.txt
+#
+# wxPython: the window toolkit. It uses real Windows controls, so NVDA, JAWS and Narrator read
+#   menus, text boxes, buttons and dialogs like any normal Windows program. It also supports
+#   right-to-left Arabic layout. (It installs numpy as one of its own requirements.)
+# cryptography: Ed25519 signatures. Used to check license keys, and by the developer key tool.
+# prismatoid: sends status messages to the running screen reader (NVDA, JAWS and others).
+#   It is optional at run time: without it every message still appears in the status text area.
+wxPython>=4.2
+cryptography>=42
+packaging>=24
+prismatoid>=0.18

@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=70"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "textbridge"
+version = "2.0.0a1"
+description = "Accessible text recognition for Windows"
+readme = "python/README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Iman Rammal", email = "iman.rammal@gmail.com" }]
+license = { text = "See LICENSE; free for noncommercial use" }
+dependencies = [
+  "wxPython>=4.2",
+  "cryptography>=42",
+  "packaging>=24",
+  "prismatoid>=0.18",
+]
+classifiers = [
+  "Environment :: Win32 (MS Windows)",
+  "Programming Language :: Python :: 3",
+  "Topic :: Accessibility",
+]
+
+[project.gui-scripts]
+textbridge = "textbridge.__main__:main"
+
+[tool.setuptools]
+package-dir = { "" = "python" }
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["python"]
+
+[tool.setuptools.package-data]
+textbridge = ["resources/*.json", "resources/*.txt"]

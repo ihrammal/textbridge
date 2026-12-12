@@ -12,7 +12,8 @@ sys.stderr.reconfigure(encoding='utf-8')
 
 ROOT = Path(__file__).resolve().parent
 MODELS = ROOT / 'models'
-CACHE = Path(os.environ.get('LOCALAPPDATA', str(ROOT))) / 'TextBridge' / 'OcrCache'
+CACHE = Path(os.environ.get('TEXTBRIDGE_OCR_CACHE')
+             or Path(os.environ.get('LOCALAPPDATA', str(ROOT))) / 'TextBridge Alpha' / 'OcrCache')
 CACHE.mkdir(parents=True, exist_ok=True)
 # All caches are writable per-user; model files stay in the application directory.
 os.environ['USERPROFILE'] = str(CACHE)

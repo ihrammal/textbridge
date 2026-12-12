@@ -13,3 +13,5 @@ Image preprocessing uses portable ImageMagick 7.1.2-33 Q8 x64 from https://githu
 PDF dependency notices and exact-version FreeType notices are under licenses/native/poppler-dependencies. Origins are in licenses/native/notice-origins.json. Portions of this software are based on the work of the FreeType Team (https://freetype.org). Microsoft .NET 8.0.32 runtime notices are under licenses/native/dotnet.
 
 Tesseract is no longer used or included in this version. Historical source audit material may mention it. Original TextBridge code remains free for noncommercial use under the application LICENSE; that restriction does not change the licenses of third-party components.
+
+License key signatures are checked with the BouncyCastle.Cryptography 2.6.2 managed library (https://www.bouncycastle.org/), Ed25519 only, under the MIT License. The developer-only key tool tools/licensing.py uses the Python cryptography package (Apache License 2.0 or BSD License) and is not shipped with TextBridge.

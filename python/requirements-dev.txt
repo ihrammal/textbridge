@@ -1,0 +1,3 @@
+# Only for running the accessibility tests. Not needed to run or ship TextBridge.
+# comtypes lets tests/test_msaa.py read the names that screen readers read.
+comtypes

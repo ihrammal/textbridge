@@ -1,3 +1,9 @@
+# Unreleased — licensing module
+
+- Add the Free and Pro edition model, a 14 day Pro trial with remaining days announced at startup and shown in About, and signed offline Ed25519 license keys bound optionally to one computer.
+- Add Help > License and Activation (Ctrl+L) with a copyable machine ID, and an accessible Pro feature message in English and Arabic.
+- Add the developer tool tools/licensing.py and the BouncyCastle.Cryptography package. No existing feature is locked; the free edition works as before.
+
 # 1.1.0 — offline PaddleOCR upgrade
 
 - Replace Tesseract with a choice of bundled PP-OCRv5 recognizers or Windows OCR using installed language packs.

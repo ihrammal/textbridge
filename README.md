@@ -1,81 +1,151 @@
-# TextBridge 1.1.0 — installation and accessibility fixes
+# TextBridge — Python edition
 
-TextBridge is a Windows application by Iman Rammal that turns Arabic, English and French images and scanned PDFs into editable text.
+TextBridge is a Windows application by Iman Rammal that turns Arabic, English and French images and
+scanned PDFs into editable text. This repository now contains the **Python and wxPython** edition.
+The former C#/XAML application source, installer scripts and PowerShell build scripts have been
+removed.
 
-Version 1.1.0 replaces Tesseract with a choice of PaddleOCR PP-OCRv5 or Windows OCR. Both recognize text locally. Paddle includes a private interpreter and language models; Windows OCR uses installed Windows language packs. Searchable PDF export works with either engine.
+Published reference: [TextBridge 1.1.0, corrected build 1.1.0.1](https://github.com/ihrammal/textbridge/releases/tag/v1.1.0.1).
+That release is the behavioural and accessibility baseline. The Python edition is being brought to
+parity in ordered stages; see [`python/PORT-PLAN.md`](python/PORT-PLAN.md).
 
-**[Download TextBridge 1.1.0 for Windows (64-bit)](https://github.com/ihrammal/textbridge/releases/download/v1.1.0.1/TextBridge-Setup-1.1.0.exe)**
+## Current status
 
-[Release page, portable build, source and checksums](https://github.com/ihrammal/textbridge/releases/tag/v1.1.0.1). The installer is unsigned. The package includes the offline OCR runtime and language models.
+This is the **unpublished 2.0.0 Alpha 1** candidate. It is a full Python/wxPython rewrite of the
+published Free `v1.1.0.1` application, prepared for the owner's screen-reader test. It is not
+published, tagged, signed or uploaded.
 
-The initial 24 generated samples matched exactly with Paddle. A separate 10-sample printed Arabic trial measured 0.20% character errors for Paddle versus 0.31% for Tesseract. These are small test sets, not a general accuracy guarantee. [Read the verification scope and limitations](docs/OCR-UPGRADE-1.1.0.md).
+Working now:
 
-Handwriting, historical calligraphy, unusual fonts, tables and complex columns can require correction. Review names and numbers. Arabic review items may cover an entire line because reliable individual word positions are not always available.
+- Seven-menu layout in the published order: File, Edit, View, Recognize, Review, Settings, Help.
+- Recent documents, Go to page (Ctrl+G) and Document statistics (Ctrl+I).
+- Opening PDFs and images, digital-PDF text preference, and offline Arabic/English/French OCR with
+  the bundled PaddleOCR runtime or Windows OCR.
+- Page navigation, live progress, pause/resume/cancel, low-confidence review, table linear reading,
+  editing, undo/redo, find and replace.
+- TXT, Markdown, HTML, DOCX and searchable-PDF export, plus folder batch OCR and export.
+- AI image descriptions and optional online correction (both opt-in and consent-gated).
+- Reading appearance, accessibility, app settings, API/privacy, diagnostics, About and licence
+  windows, and a manual update check.
+- English and Arabic interface, right-to-left Arabic layout, Windows high contrast and text scaling.
+- PyInstaller one-folder build and an Inno Setup installer with Express and Custom components.
 
-Free for noncommercial use. Commercial use requires prior written permission from iman.rammal@gmail.com. See LICENSE. Third-party components retain their own licenses. Earlier MIT-licensed copies keep that license.
+The Alpha also contains the new **Pro** tools: document structure and outline, advanced table
+extraction with CSV/XLSX export, professional proofreading, document translation, accessible EPUB
+and semantic Word export, searchable-PDF verification, the persistent advanced batch queue,
+watched-folder automation, language profiles, large-document checks, and a headless command line.
+`region_ocr` is registered but not implemented and is not exposed in any menu.
 
-![TextBridge showing Arabic, English and French demonstration text](marketing/1.1.0/textbridge-app-en.png)
+Batch OCR and batch export are **Free**, exactly as in `v1.1.0.1`, as are all previously Free
+recognition, review and export workflows. The 14-day Pro trial is opt-in; after it ends only the
+new Pro tools lock, and existing documents are never deleted.
 
-## Installation choices
+The Alpha installs beside the published application and keeps its settings, licence, trial records
+and OCR cache in its own `TextBridge Alpha` folders. The published application's data is read once
+for migration and is never changed. See [`RELEASE_READINESS.md`](RELEASE_READINESS.md) for the
+remaining owner steps: the NVDA test, the production public key, update feed, signing and the final
+in-place upgrade decision.
 
-- **Express:** select Install to accept the license and install PaddleOCR with the recommended desktop and Start menu shortcuts.
-- **Custom:** choose PaddleOCR or Windows OCR, select Arabic, English and/or French models, review the license, choose the install folder, Start menu group and shortcuts, then install. Starting the app after setup is optional.
+### If Windows shows a warning
 
-The download contains Paddle's files for offline installation. Choosing Windows OCR skips those files and saves installed disk space; it does not reduce the download size. Add missing Windows OCR language packs through Windows Settings. The app reports missing packs instead of silently changing engines.
+The installer is not yet digitally signed, so Windows SmartScreen may say
+"Windows protected your PC". Check that you downloaded `TextBridge-Setup-<version>.exe` from this
+GitHub page, then choose **More info** and **Run anyway**. Setup needs
+Windows 10 or 11 (64-bit) and does not need an administrator account.
+If the file is blocked, right-click it, choose **Properties**, tick **Unblock**
+and choose **OK**.
 
-Settings > App settings > OCR lets you choose the engine. Paddle must be installed to select it; rerun setup to add it later. Windows OCR does not provide confidence scores or Paddle's page-orientation classifier.
+### إذا ظهر تحذير من Windows
 
-## Interface and menus
+المثبّت غير موقّع رقميًا بعد، لذلك قد يعرض Windows SmartScreen رسالة
+«Windows protected your PC». تأكد من أنك نزّلت الملف `TextBridge-Setup-<version>.exe` من صفحة GitHub
+هذه، ثم اختر **More info** (مزيد من المعلومات) ثم **Run anyway** (تشغيل على أي حال).
+يحتاج TextBridge إلى Windows 10 أو 11 بنظام 64 بت، ولا يحتاج إلى حساب مسؤول.
+إذا كان الملف محظورًا فانقر عليه بزر الفأرة الأيمن واختر **خصائص**، وحدد
+**إلغاء الحظر** ثم اختر **موافق**.
 
-Choose Settings > App settings > General > Interface language, then Save.
-Arabic switches the menus, settings, review and report labels to right-to-left.
-English is also available. Document language is independent of interface language.
-The welcome/message language can be selected separately under Accessibility.
+## Run from the repository
 
-File contains open, save and export. Edit contains editing and table conversion.
-Recognize contains extraction and optional online text improvement. Review contains
-words to check. Settings is the only location for accessibility preferences.
-“Text to check” contains words or Arabic lines the recognition engine is less certain about; other errors can still exist. Confidence values are line estimates. Review names and numbers.
+Requirements: Windows 10/11 (64-bit), Python 3.10 or newer, and the packages in
+[`python/requirements.txt`](python/requirements.txt).
 
-## Saving organized text
+```powershell
+cd python
+.venv\Scripts\python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python -m textbridge
+```
 
-File > Save saves editable UTF-8 text. File > Export offers Word, HTML, Markdown
-and searchable PDF. Settings > App settings > OCR includes an option to keep
-line breaks and spacing. Word retains detected headings and paragraphs; HTML
-preserves whitespace. Searchable PDF retains original page appearance. Complex
-columns and tables can still require manual review. The spacing option is off
-by default because extra spaces can reduce reading usability in Arabic.
+You can also double-click [`TextBridge.pyw`](TextBridge.pyw) or run `pythonw TextBridge.pyw`.
 
-## Document recognition progress
+To run the command line from the repository, without installing anything:
 
-Completed pages appear immediately in the editable text area with page numbers. Choose announcement timing in Accessibility settings. New pages are followed by default; Tab reaches Previous/Next page and F7 moves to the latest completed page. Escape offers to stop recognition and retain completed text.
+```powershell
+python TextBridgeCLI.py info
+python TextBridgeCLI.py recognize "C:\Scans\file.pdf" -o "C:\Output" --formats txt,docx
+```
 
-## Automatic updates
+`info` is Free. `recognize` and every command that reads or writes a document are Pro (trial or
+licence), exactly like the matching window commands. An installed copy includes
+`textbridge-cli.exe` and a `textbridge.cmd` wrapper in its program
+folder (for example `C:\Program Files\TextBridge`). Run `textbridge` from that folder, or add the
+folder to your PATH first. The command line provides headless `info`, `recognize`, `export`,
+`structure`, `tables`, `proofread`, `translate`, `batch` and `monitor` commands. Pro commands
+honour the same Alpha licence and trial state as the window; `--json` gives machine-readable
+output.
 
-The displayed version remains 1.1.0; corrected internal build 1.1.0.1 enables update discovery. Installation starts after the user accepts the update prompt.
+## Test
 
-Help > Check for Updates checks the configured HTTPS feed, downloads a newer
-stable installer, verifies its SHA-256 checksum and starts installation. Unsaved
-text must be saved or explicitly discarded first. Windows may ask for administrator
-permission. Settings > App settings > Updates controls checks at startup.
-These requests never include document contents and are independent of the option
-to prevent document text from being sent to online correction providers.
+```powershell
+cd python
+.venv\Scripts\python -m pip install -r requirements-dev.txt
+.venv\Scripts\python -m unittest discover -s tests -p "test_*.py" -v
+```
 
-The update source is the public ihrammal/textbridge GitHub releases feed. Only
-newer stable releases with an installer and SHA-256 digest are offered.
-See docs/UPDATE-HOSTING.md for the format and remaining installation validation.
+The current run is **399 application tests, OK**, plus 24 developer licence-tool tests. A dialog that opens unexpectedly makes the suite wait for ever, so run a single module with a time limit when you change window code. The tests
+never speak through the screen reader on your computer. The MSAA tests read the real accessible
+names and roles that NVDA, JAWS and Narrator see. Real screen-reader sessions are **not executed**
+in this pass and remain the owner's release gate.
 
-## Local build and checks
+## What is in the repository
 
-Use scripts/build-windows.ps1 to build the self-contained Windows application in
-publish/TextBridge.exe, and scripts/build-installer.ps1 for the installer. Keep the
-entire publish folder together. scripts/test-windows.ps1 runs the functional suite,
-including actual local OCR, exports, interface switching and simulated update downloads. Build prerequisites and pinned Paddle runtime setup are documented in docs/BUILD-WINDOWS.md.
-Historical publication and QA notes under docs describe earlier versions, not the
-status of this local revision.
+| Path | Purpose |
+| --- | --- |
+| `python/textbridge/` | The wxPython application and services. |
+| `python/tests/` | Unit, translation, UI and MSAA tests. |
+| `python/PORT-PLAN.md` | Ordered plan for OCR, progress, review, export, API, updates and packaging. |
+| `python/LICENSING.md` | The licence model and the registered Pro feature IDs. |
+| `PRO_DEVELOPMENT_PROGRESS.md` | Current Pro implementation state, tests, limitations and next steps. |
+| `runtime/` | Bundled Poppler, ImageMagick and the private PaddleOCR runtime and models. |
+| `build/` | PyInstaller and Inno Setup build scripts, plus the installer definition. |
+| `help/` | Published English and Arabic help pages. |
+| `resources/` | Shared notices, model metadata and icons. |
+| `docs/` | Historical release, OCR and update documentation. |
+| `artifacts/` | Existing release evidence and checksums. |
+| `FREE_BASELINE.md` | Audit of the published Free feature set and accessibility contract. |
 
-TextBridge was previously named Clear Read. Existing settings and protected API keys
-are migrated automatically. The GitHub repository address remains unchanged.
+## Accessibility
+
+- wxPython uses native Windows controls, so screen readers treat menus, text boxes, buttons and
+  dialogs as normal Windows controls.
+- Every message is written into a focusable status area and announced through the screen reader
+  when one is running.
+- Dialogs move focus to their first control, keep a predictable Tab order, close with Escape and
+  return focus to the document.
+- Keyboard routes: Ctrl+O/S/Shift+S/E, Ctrl+F/H, F6/Shift+F6, F7, F4/Shift+F4, Ctrl+, Ctrl+L, F1
+  and Escape to stop work.
+- The manual NVDA/JAWS/Narrator acceptance script is in [`NVDA-TEST-CHECKLIST.md`](NVDA-TEST-CHECKLIST.md) and the port plan.
+
+## Licensing
+
+TextBridge is free for noncommercial use. Commercial use requires prior written permission from
+iman.rammal@gmail.com. See [`LICENSE`](LICENSE). Third-party components retain their own licenses.
+
+The Python edition keeps the published Free capabilities free, including batch OCR and batch export.
+The opt-in Pro trial and licence system unlock the new Pro tools listed above; Free commands never
+pass through a Pro gate. The current public key is a development placeholder, so real license keys
+are not accepted until the owner replaces it during release; the private key and license-issuance
+logs must never be committed.
 
 ## Author
 
@@ -92,6 +162,6 @@ Email: iman.rammal@gmail.com
 
 - YouTube: https://www.youtube.com/@ihrammal
 - Telegram: https://t.me/ihrammal
-- Facebook: https://www.facebook.com/ihrammal
+- Facebook: https://www.facebook.com/sawaaccess
 - X: https://x.com/ihrammal
-- TikTok: https://tiktok.com/ihrammal
+- TikTok: https://www.tiktok.com/@ihrammal

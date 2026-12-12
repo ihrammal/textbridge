@@ -16,7 +16,7 @@ and upgrade verification. User PDFs are preserved in the project root.
 The displayed maintenance version remains 1.1.0. The corrected internal build
 1.1.0.1 and matching release tag allow old update clients to discover it. Keep
 the four-part TextBridge installer filename and legacy ClearRead compatibility
-alias. Future build identifiers must increase so
+alias. See CORRECTED-BUILD-1.1.0.md. Future build identifiers must increase so
 installed clients can detect corrections, even when the displayed version stays
 the same. Do not silently overwrite a stable update tag with different bytes.
 

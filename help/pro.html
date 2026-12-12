@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pro Tools and License — TextBridge</title><link rel="stylesheet" href="help.css"></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header><p><strong>TextBridge 2.0.0 Alpha 1</strong> — Offline help</p><p class="language"><a href="ar/pro.html" lang="ar" hreflang="ar">العربية — هذه الصفحة</a></p></header>
+<nav aria-label="Help topics"><ul><li><a href="index.html">Help contents</a></li>
+<li><a href="shortcuts.html">Keyboard shortcuts</a></li>
+<li><a href="accessibility.html">Accessibility</a></li>
+<li><a href="offline-and-api.html">Offline OCR and privacy</a></li>
+<li><a href="pro.html" aria-current="page">Pro tools and license</a></li>
+<li><a href="troubleshooting.html">Troubleshooting</a></li>
+<li><a href="report-problem.html">Report a problem</a></li>
+<li><a href="contact.html">Author and contact</a></li><li><a href="user-agreement.html">User agreement</a></li></ul></nav>
+<main id="main" tabindex="-1"><h1>Pro Tools and License</h1>
+<p>Opening documents, offline recognition, review, editing, saving, the standard exports, Batch OCR and Export, and optional online correction are Free. They need no license, no trial and never expire.</p>
+<p>The Pro tools below need a Pro license or the optional 14-day trial. When the trial or license ends, only these tools lock; your documents, recognized text and every Free feature keep working. No Pro tool changes the document until you confirm, and none deletes a source file.</p>
+
+<h2 id="license">License and Activation</h2>
+<p>To enter a license key straight away, press <kbd>Ctrl+F12</kbd> (Help &gt; Enter License Key). The focus goes to the License key box.</p>
+<p>Press <kbd>Ctrl+L</kbd>, or choose Help &gt; License and Activation. The window shows the edition and the trial days remaining, and offers:</p>
+<ul>
+<li><strong>Start Pro Trial</strong> starts the one-time 14-day trial after you confirm. Nothing is written before you choose it.</li>
+<li><strong>Activate License...</strong> opens the activation window. Copy the key from your email (you can copy the whole email) and choose <strong>Paste key and activate</strong>: the key is pasted and checked in one step, and the result is announced. You can also paste the key into the License key box and press <kbd>Enter</kbd>. Spaces, line breaks, hyphens and the other text of the email do not matter.</li>
+<li><strong>License Information</strong> shows the edition, the machine ID and any expiry date, and lets you copy them.</li>
+<li><strong>Buy or Contact Developer</strong> shows how to reach the developer by email: iman.rammal@gmail.com.</li>
+<li><strong>Remove License From This Computer</strong> asks first, removes the saved key and leaves the Free edition working.</li>
+</ul>
+<p>Licenses and the trial are checked on this computer without internet. If a key is refused, the message says whether it is incomplete, not genuine, expired, or for another product or computer. Send the exact message and your machine ID to the developer if you need help.</p>
+
+<h2 id="recognize-menu">Pro tools in the Recognize menu</h2>
+<dl>
+<dt>Describe Images With AI...</dt><dd>Describes an image that really exists in the document, using your own Gemini, OpenAI or Groq key. Nothing is sent until you select the consent check box and confirm. Review the description, then choose Insert Description or cancel.</dd>
+<dt>Document structure and outline...</dt><dd>Suggests titles, headings, paragraphs, list items, tables, captions, page headers and footers, page numbers and footnotes in reading order. Use Move Up, Move Down and Change Kind, then Apply Reading Order and Close. The recognized words are not rewritten.</dd>
+<dt>Advanced table extraction...</dt><dd>Finds rows and columns, including right-to-left tables. The cell list announces row, column and heading. Use Edit Cell Text..., Export CSV..., Export Excel Workbook... or Insert Table Text.</dd>
+<dt>Professional proofreading...</dt><dd>Offline checks for low-confidence words, numbers, punctuation, Arabic text, repeated words, brackets and your own dictionary. Each problem is explained. Apply Suggestion and Apply All Safe Suggestions change a review copy only; Use Corrected Text copies it to the document as one undoable edit. Add Word to Dictionary stops a word being flagged again, and Save Report... writes a report without changing the document.</dd>
+<dt>Translate document...</dt><dd>Translates the recognized text with your own provider key, after consent. Choose the original only, the translation only, or both in separate sections, then Insert Translation or cancel. Translation is refused while Offline only mode is on.</dd>
+<dt>Recognition language profile...</dt><dd>Counts Arabic and Latin script, shows line direction and suggests a recognition profile. Use Select Suggested Profile or choose languages, then Use These Languages.</dd>
+<dt>Large document workspace...</dt><dd>Shows page count, estimated memory, free disk space and temporary space. Clean Old Temporary Files asks first and never touches source documents or finished exports.</dd>
+<dt>Advanced batch queue...</dt><dd>A queue that survives a restart, with saved profiles, naming templates, retries and all nine export formats. Use Start Queue and Stop Queue; Read Last Report and Open Output Folder are available after a run. The Free Batch OCR and Export command is unchanged.</dd>
+<dt>Watch folders...</dt><dd>Processes new files that have stopped changing in the folders you choose. Choose Start Monitoring each time; monitoring never starts by itself. Source files are never moved or deleted.</dd>
+<dt>Verify searchable PDF...</dt><dd>Reopens a searchable PDF and reports pages checked, pages without text, direction and any mismatch.</dd>
+</dl>
+
+<h2 id="export-menu">Pro exports in File &gt; Export</h2>
+<ul>
+<li><strong>Accessible EPUB (.epub)...</strong> writes a reflowable book with headings, lists and tables.</li>
+<li><strong>Semantic Word (.docx)...</strong> writes real headings, lists and table markup.</li>
+<li><strong>Table CSV (.csv)...</strong> and <strong>Table Excel (.xlsx)...</strong> write the detected tables.</li>
+</ul>
+<p>Each of these exports also writes a separate report next to the file. Warnings stay in the report.</p>
+
+<h2 id="command-line">Command line</h2>
+<p>The installed program folder contains <code>textbridge-cli.exe</code> and a <code>textbridge.cmd</code> wrapper. <code>textbridge info</code> is Free; every command that reads or writes a document is a Pro feature and uses the same license and trial as the window. Add <code>--language ar</code> for Arabic messages and reports.</p>
+</main><footer><p>By Iman Rammal. Free for noncommercial use; commercial use requires prior permission.</p></footer></body></html>

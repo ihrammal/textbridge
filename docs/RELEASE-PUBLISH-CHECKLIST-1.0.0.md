@@ -30,4 +30,4 @@ Regenerate source and portable ZIPs and refresh the manifest/SHA256SUMS after al
 
 After all gates pass, populate the private repository with reviewed source (excluding runtime, publish, .tools, artifacts, bin/obj, keys and settings), run the Windows CI workflow on a fresh runner, and inspect the logs. Tag the verified commit v1.0.0 and publish the accurately labeled unsigned prerelease with matching installer/portable/source assets and required third-party source materials. Make the repository public as the owner requested, then verify downloads and Issues anonymously. Only then replace download placeholders in the launch materials. Do not post to social networks automatically.
 
-Current evidence and limitations: OFFLINE-AND-API-2026-10-18.md and the release manifest. Earlier checklist counts and readiness files are historical.
+Current evidence and limitations: QA-STATUS-2026-10-18.md, OFFLINE-AND-API-2026-10-18.md, and the release manifest. Earlier checklist counts and readiness files are historical.
