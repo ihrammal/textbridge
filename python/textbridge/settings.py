@@ -20,7 +20,7 @@ from .paths import app_data_dir
 # First-run migration sources, in the order the published version used them. The Alpha reads the
 # published TextBridge folder (and the two older folders) once, adding only keys it lacks. Those
 # files are never changed or deleted, so the published application keeps working unchanged.
-LEGACY_APP_FOLDERS = ("TextBridge", "Clear Read", "Accessible OCR Studio")
+LEGACY_APP_FOLDERS = ("TextBridge", "TextBridge Alpha", "Clear Read", "Accessible OCR Studio")
 _MIGRATION_MARKER = "LegacySettingsMigrated"
 
 # (python name, file name, default). The order is the order in the file.

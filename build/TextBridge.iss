@@ -1,7 +1,7 @@
 ﻿; TextBridge installer for Inno Setup 6.
 ;
 ; Build with the verified payload from build.ps1:
-;     ISCC.exe /DMyAppVersion=2.0.0-alpha1 TextBridge.iss
+;     ISCC.exe /DMyAppVersion=2.0.0 TextBridge.iss
 ;
 ; Express and Custom are the standard Inno Setup choices: Express installs every component,
 ; Custom lets the customer choose the Paddle OCR runtime, recognition models and ImageMagick.
@@ -10,7 +10,7 @@
 ; files and the saved license live in %APPDATA% and %LOCALAPPDATA% and are never removed here.
 
 #ifndef MyAppVersion
-  #define MyAppVersion "2.0.0-alpha1"
+  #define MyAppVersion "2.0.0"
 #endif
 #ifndef MyAppVersionNumeric
   #define MyAppVersionNumeric "2.0.0.0"
@@ -23,6 +23,8 @@
 #define MyAppPublisher "Iman Rammal"
 #define MyAppExeName "TextBridge.exe"
 #define MyAppId "{{B7E0C0D4-6F2B-4A51-9F3E-7D2F1A8C6E21}"
+; TextBridge 1.1 (the C# edition) was installed for all users under this other AppId.
+#define OldAppUninstallKey "Software\Microsoft\Windows\CurrentVersion\Uninstall\{9A9C570A-BA44-49B6-95E4-73B724DD0A60}_is1"
 
 [Setup]
 AppId={#MyAppId}
@@ -79,6 +81,7 @@ english.CompImage=Image cleanup for deskew and contrast (ImageMagick, about 32 M
 english.HelpIconName=TextBridge Help
 english.HelpIconFile=help\index.html
 english.Needs64Bit=TextBridge requires 64-bit Windows 10 or later. Setup will now close.
+english.RemoveOld=TextBridge 1.1 is still installed on this computer. TextBridge 2.0 replaces it.%n%nRemove TextBridge 1.1 now? Your settings are kept and TextBridge 2.0 uses them. Windows may ask for permission.
 #if Len(ArabicMessagesFile) > 0
 arabic.CompCore=تطبيق TextBridge والمساعدة ودعم ملفات PDF المضمّن من Poppler (مطلوب)
 arabic.CompPaddle=محرك Paddle لاستخراج النص (موصى به؛ نحو 830 ميغابايت)
@@ -89,6 +92,7 @@ arabic.CompImage=تنظيف الصور لتصحيح الميلان والتبا�
 arabic.HelpIconName=مساعدة TextBridge
 arabic.HelpIconFile=help\ar\index.html
 arabic.Needs64Bit=يتطلب TextBridge نظام Windows 10 أو أحدث بإصدار 64 بت. سيُغلق برنامج الإعداد الآن.
+arabic.RemoveOld=ما زال TextBridge 1.1 مثبتًا على هذا الحاسوب، وTextBridge 2.0 يحل محله.%n%nهل تريد إزالة TextBridge 1.1 الآن؟ تبقى إعداداتك ويستخدمها TextBridge 2.0. قد يطلب Windows الإذن.
 #endif
 
 [Tasks]
@@ -141,6 +145,28 @@ begin
   if Value then Result := 'Yes' else Result := 'No';
 end;
 
+function OldUninstaller(var Command: String): Boolean;
+begin
+  Result := RegQueryStringValue(HKLM64, '{#OldAppUninstallKey}', 'UninstallString', Command) or
+            RegQueryStringValue(HKLM32, '{#OldAppUninstallKey}', 'UninstallString', Command) or
+            RegQueryStringValue(HKCU, '{#OldAppUninstallKey}', 'UninstallString', Command);
+  Command := RemoveQuotes(Command);
+  Result := Result and (Command <> '') and FileExists(Command);
+end;
+
+{ After 2.0 is installed, offer to remove TextBridge 1.1 so there is one TextBridge.
+  Its uninstaller asks Windows for permission itself; settings in %APPDATA% are not touched. }
+procedure RemoveOldTextBridge();
+var
+  Command: String;
+  ResultCode: Integer;
+begin
+  if WizardSilent or not OldUninstaller(Command) then
+    Exit;
+  if MsgBox(CustomMessage('RemoveOld'), mbConfirmation, MB_YESNO) = IDYES then
+    ShellExec('', Command, '/SILENT /NORESTART', '', SW_SHOWNORMAL, ewWaitUntilTerminated, ResultCode);
+end;
+
 procedure CurStepChanged(CurStep: TSetupStep);
 var
   Lines: TStringList;
@@ -169,6 +195,7 @@ begin
     finally
       Lines.Free;
     end;
+    RemoveOldTextBridge();
   end;
 end;
 

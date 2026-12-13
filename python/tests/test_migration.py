@@ -96,30 +96,50 @@ class SettingsMigrationTests(LegacyFolderTest):
         self.assertEqual(saved["LegacySettingsMigrated"], True)
         self.assertEqual(saved["OcrLanguages"], "eng")
 
-    def test_published_textbridge_settings_are_read_but_never_changed(self):
-        # The Alpha uses its own profile folder and imports the published app's settings once.
-        alpha_path = self.root / "TextBridge Alpha" / "settings.json"
+    def test_upgrade_from_1_1_keeps_the_published_settings_file(self):
+        # 2.0.0 uses the published TextBridge folder itself: 1.1 settings are kept as they are.
         published = self.write_legacy("TextBridge", {
             "OcrLanguages": "ara+eng",
             "InterfaceLanguage": "ar",
         })
-        before = published.read_bytes()
 
-        settings = Settings(alpha_path)
+        settings = Settings(published)
 
         self.assertEqual(settings.ocr_languages, "ara+eng")
         self.assertEqual(settings.interface_language, "ar")
-        self.assertTrue(settings.get("LegacySettingsMigrated"))
-        self.assertEqual(published.read_bytes(), before, "the published profile is read-only")
 
-    def test_alpha_profile_folders_are_separate_from_the_published_app(self):
-        self.assertEqual(paths.PROFILE_FOLDER_NAME, "TextBridge Alpha")
-        self.assertEqual(paths.app_data_dir().name, "TextBridge Alpha")
-        self.assertEqual(paths.local_data_dir().name, "TextBridge Alpha")
-        self.assertEqual(paths.legacy_app_data_dir().name, "TextBridge")
+    def test_alpha_settings_fill_only_missing_keys_once(self):
+        published = self.write_legacy("TextBridge", {"InterfaceLanguage": "ar"})
+        alpha = self.write_legacy("TextBridge Alpha", {"InterfaceLanguage": "en", "OcrMode": "fast"})
+        before = alpha.read_bytes()
+
+        settings = Settings(published)
+
+        self.assertEqual(settings.interface_language, "ar", "the 1.1 value wins")
+        self.assertEqual(settings.ocr_mode, "fast", "the alpha fills a missing key")
+        self.assertEqual(alpha.read_bytes(), before, "the alpha folder is read, never changed")
+
+    def test_2_0_uses_the_published_textbridge_folders(self):
+        self.assertEqual(paths.PROFILE_FOLDER_NAME, "TextBridge")
+        self.assertEqual(paths.app_data_dir().name, "TextBridge")
+        self.assertEqual(paths.local_data_dir().name, "TextBridge")
         from textbridge import licensing
-        self.assertEqual(licensing.TRIAL_REGISTRY_KEY, r"Software\TextBridge Alpha")
-        self.assertEqual(licensing.app_data_folder().name, "TextBridge Alpha")
+        self.assertEqual(licensing.TRIAL_REGISTRY_KEY, r"Software\TextBridge")
+        self.assertEqual(licensing.app_data_folder().name, "TextBridge")
+
+    def test_the_alpha_licence_is_copied_once_and_never_overwrites(self):
+        from textbridge import licensing
+        alpha = self.root / "TextBridge Alpha"
+        alpha.mkdir(parents=True, exist_ok=True)
+        (alpha / "license.dat").write_bytes(b"alpha-key")
+        target = self.root / "TextBridge"
+
+        self.assertTrue(licensing.migrate_alpha_license(target))
+        self.assertEqual((target / "license.dat").read_bytes(), b"alpha-key")
+        (target / "license.dat").write_bytes(b"own-key")
+        self.assertFalse(licensing.migrate_alpha_license(target))
+        self.assertEqual((target / "license.dat").read_bytes(), b"own-key")
+        self.assertEqual((alpha / "license.dat").read_bytes(), b"alpha-key")
 
     def test_a_key_added_after_migration_is_not_merged_on_the_next_start(self):
         self.write_legacy("Clear Read", {"OcrLanguages": "ara"})

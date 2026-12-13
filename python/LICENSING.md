@@ -1,6 +1,6 @@
 # TextBridge licensing design (Python edition)
 
-Status: **implemented in the 2.0.0 Alpha 1 candidate.** The License menu, trial-start button and
+Status: **implemented in TextBridge 2.0.0.** The License menu, trial-start button and
 license windows are built. This document is the design of record for the runtime entitlement
 model, license format, trial handling, migration, key management and recovery.
 
@@ -101,7 +101,8 @@ Payloads are capped at 4 KiB. Field lengths are bounded. Dates must parse and `i
 - The public key is the only key in the application:
   `python/textbridge/resources/license-public-key.txt`. It contains `NOT-SET` until the owner
   installs the production public key.
-- The activated key is stored at `%APPDATA%\TextBridge Alpha\license.dat` in this alpha,
+- The activated key is stored at `%APPDATA%\TextBridge\license.dat` (the Alpha used
+  `%APPDATA%\TextBridge Alpha`; its key is copied once),
   protected with Windows DPAPI for the current user. The file never contains a `pro=true` flag;
   the key is verified again on every refresh and every privileged action. The final 2.0 release
   uses `%APPDATA%\TextBridge` and migrates the Alpha data once; see "Alpha isolation" below.

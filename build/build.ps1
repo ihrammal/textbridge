@@ -13,7 +13,7 @@
     not run. Private licence keys are never read or copied.
 
 .PARAMETER Version
-    Display and installer version, for example 2.0.0-alpha1 or 1.2.0.
+    Display and installer version, for example 2.0.0 or 2.0.1.
 
 .PARAMETER Python
     Python interpreter with the application requirements and PyInstaller. Defaults to the
@@ -34,7 +34,7 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$Version = "2.0.0-alpha1",
+    [string]$Version = "2.0.0",
     [string]$Python = "",
     [switch]$SkipInstaller,
     [switch]$NoPaddle

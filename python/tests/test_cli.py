@@ -152,7 +152,7 @@ class CliTestCase(unittest.TestCase):
             [sys.executable, str(script), "--version"],
             capture_output=True, text=True, cwd=str(repository), timeout=120)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("TextBridge CLI 2.0.0 Alpha 1", result.stdout)
+        self.assertIn("TextBridge CLI 2.0.0", result.stdout)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 # TextBridge User Manual
 
-**Version:** 2.0.0 alpha 1 (Python rewrite)
+**Version:** 2.0.0 (Python rewrite)
 **Interface languages:** English and Arabic
 **Recognition languages:** Arabic, English and French
 **Platform:** 64-bit Windows 10 or later
@@ -439,12 +439,12 @@ Diagnostics and copied reports use licence state without the customer name or em
 
 ## 15. Files, uninstall and support
 
-- Settings: %APPDATA%\TextBridge Alpha\settings.json
-- Licence: %APPDATA%\TextBridge Alpha\
+- Settings: %APPDATA%\TextBridge\settings.json
+- Licence: %APPDATA%\TextBridge\
 - Temporary files: your user temporary folder under TextBridge.
 - Program files: the folder chosen during setup.
 
-This alpha installs beside the published TextBridge and keeps its settings, licence and trial records in its own `TextBridge Alpha` folders. The published application's `%APPDATA%\TextBridge` data is read once for settings migration, never changed. A later in-place release will migrate to the normal `TextBridge` folder.
+TextBridge 2.0 replaces TextBridge 1.1 and keeps using its `%APPDATA%\TextBridge` settings. At the end of setup, the installer offers to remove TextBridge 1.1; your settings stay.
 
 Uninstalling removes the program folder and shortcuts. It does not remove your settings, recognized documents, history or licence.
 

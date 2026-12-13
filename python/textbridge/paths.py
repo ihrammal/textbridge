@@ -68,11 +68,11 @@ def paddle_installed() -> bool:
     return paddle_python().exists()
 
 
-# The Alpha is installed beside the published 1.1.0.1 build, so the two must never share
-# settings, licenses or trial records. Alpha keeps its own profile and local data folders.
-# The final 2.0 release sets PROFILE_FOLDER_NAME back to "TextBridge"; the documented upgrade
-# then reads the old TextBridge folder once, without changing or deleting it.
-PROFILE_FOLDER_NAME = "TextBridge Alpha"
+# 2.0.0 replaces the published 1.1 application in place and uses its TextBridge folders, with the
+# same settings key names. The 2.0.0 Alpha 1 test build used "TextBridge Alpha"; its settings and
+# saved licence are read once (see settings.LEGACY_APP_FOLDERS and licensing.migrate_alpha_license).
+PROFILE_FOLDER_NAME = "TextBridge"
+ALPHA_PROFILE_FOLDER_NAME = "TextBridge Alpha"
 LEGACY_PROFILE_FOLDER_NAME = "TextBridge"
 
 

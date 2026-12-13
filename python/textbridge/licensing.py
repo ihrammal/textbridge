@@ -82,8 +82,9 @@ _TRIAL_HMAC_DOMAIN = "TextBridge.Trial.v1|"
 _CLOCK_TOLERANCE = dt.timedelta(hours=24)
 _SNAPSHOT_SECONDS = 60
 
-# The Alpha's own trial record. The published app uses Software\TextBridge.
-TRIAL_REGISTRY_KEY = r"Software\TextBridge Alpha"
+# The trial record mirrored in the registry. (The 2.0.0 Alpha 1 test build used
+# Software\TextBridge Alpha; trial records are deliberately not carried over.)
+TRIAL_REGISTRY_KEY = r"Software\TextBridge"
 
 
 # ------------------------------------------------------------------ Pro feature IDs
@@ -635,7 +636,7 @@ def _dpapi(function_name: str, data: bytes) -> Optional[bytes]:
 
 
 def app_data_folder() -> Path:
-    """The Alpha profile folder; the published TextBridge folder is never touched."""
+    """The TextBridge profile folder that holds license.dat and the trial cache."""
     from .paths import app_data_dir
     return app_data_dir()
 
@@ -788,13 +789,33 @@ class LicenseService:
 _service: Optional[LicenseService] = None
 
 
+def migrate_alpha_license(folder: Optional[Path] = None) -> bool:
+    """Copy the 2.0.0 Alpha 1 saved key into the TextBridge folder once.
+
+    Only when TextBridge has no saved key of its own. The file is DPAPI-protected for the same
+    Windows user, so it is copied unchanged; the Alpha folder itself is left alone.
+    """
+    from .paths import ALPHA_PROFILE_FOLDER_NAME
+    folder = Path(folder) if folder else app_data_folder()
+    target = folder / "license.dat"
+    source = folder.parent / ALPHA_PROFILE_FOLDER_NAME / "license.dat"
+    try:
+        if target.exists() or not source.is_file():
+            return False
+        folder.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(source.read_bytes())
+        return True
+    except OSError:
+        return False
+
+
 def default_service() -> LicenseService:
     """The shared service, built on first use with the real storage places."""
     global _service
     if _service is None:
         machine = current_machine_id()
         folder = app_data_folder()
-        # A separate registry key keeps Alpha trial records away from the published app.
+        migrate_alpha_license(folder)
         trial = TrialService(FileTrialStore(folder / "cache" / "state.cache"),
                              RegistryTrialStore(TRIAL_REGISTRY_KEY, "Cache"), machine)
         _service = LicenseService(trial, LicenseFileStore(), load_public_key(), machine)

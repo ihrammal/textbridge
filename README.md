@@ -11,9 +11,9 @@ parity in ordered stages; see [`python/PORT-PLAN.md`](python/PORT-PLAN.md).
 
 ## Current status
 
-This is the **unpublished 2.0.0 Alpha 1** candidate. It is a full Python/wxPython rewrite of the
-published Free `v1.1.0.1` application, prepared for the owner's screen-reader test. It is not
-published, tagged, signed or uploaded.
+**TextBridge 2.0.0**, released 13 December 2026. It is a full Python/wxPython rewrite of the
+Free `v1.1.0.1` application and replaces it: TextBridge 1.1 offers the update, and the 2.0
+installer offers to remove 1.1. The installer is not yet digitally signed.
 
 Working now:
 
@@ -40,11 +40,9 @@ Batch OCR and batch export are **Free**, exactly as in `v1.1.0.1`, as are all pr
 recognition, review and export workflows. The 14-day Pro trial is opt-in; after it ends only the
 new Pro tools lock, and existing documents are never deleted.
 
-The Alpha installs beside the published application and keeps its settings, licence, trial records
-and OCR cache in its own `TextBridge Alpha` folders. The published application's data is read once
-for migration and is never changed. See [`RELEASE_READINESS.md`](RELEASE_READINESS.md) for the
-remaining owner steps: the NVDA test, the production public key, update feed, signing and the final
-in-place upgrade decision.
+TextBridge 2.0 keeps its settings, licence, trial records and OCR cache in the same `TextBridge`
+folders as 1.1, so an upgrade keeps the 1.1 settings. A licence saved by the 2.0.0 Alpha 1 test
+build (`TextBridge Alpha` folder) is copied once, and its settings fill in any missing values.
 
 ### If Windows shows a warning
 

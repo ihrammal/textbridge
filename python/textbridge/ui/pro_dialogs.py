@@ -594,7 +594,7 @@ class ProofreadingDialog(AccessibleDialog):
         if token not in words:
             words.append(token)
             if not save_dictionary(words):
-                self.status.say(tr("The dictionary could not be saved. Check that the Alpha profile "
+                self.status.say(tr("The dictionary could not be saved. Check that the profile "
                                    "folder is writable."), speak=False)
                 return
             self._dictionary = words

@@ -61,7 +61,7 @@ def _configuration() -> argparse.ArgumentParser:
     parser.add_argument("--language", choices=("en", "ar"), default="en",
                         help=tr("Messages and report language."))
     parser.add_argument("--json", action="store_true", help=tr("Print machine-readable JSON."))
-    parser.add_argument("--version", action="version", version="TextBridge CLI 2.0.0 Alpha 1")
+    parser.add_argument("--version", action="version", version="TextBridge CLI 2.0.0")
     commands = parser.add_subparsers(dest="command")
 
     info = commands.add_parser("info", help=tr("Show edition, licence and trial information."))
@@ -445,7 +445,7 @@ def _run_info(json_mode: bool) -> int:
     snapshot = service.refresh()
     data = {
         "product": "TextBridge",
-        "version": "2.0.0 Alpha 1",
+        "version": "2.0.0",
         "edition": snapshot.edition.value,
         "trial_status": snapshot.trial.status.value,
         "trial_days_remaining": snapshot.trial.days_remaining,
@@ -453,7 +453,7 @@ def _run_info(json_mode: bool) -> int:
                          for feature in PRO_FEATURES.values()],
     }
     text = "\n".join([
-        tr("TextBridge 2.0.0 Alpha 1"),
+        tr("TextBridge 2.0.0"),
         tr("Edition: {0}", snapshot.edition.value),
         tr("Trial: {0} ({1} day(s) remaining)", snapshot.trial.status.value,
            snapshot.trial.days_remaining),

@@ -1593,7 +1593,7 @@ class MainFrame(wx.Frame):
                                    "document you read.", chosen))
             else:
                 self.status.say(tr("The recognition languages could not be saved. Check that the "
-                                   "Alpha settings folder is writable."), speak=False)
+                                   "settings folder is writable."), speak=False)
         self.document.SetFocus()
 
     def on_large_documents(self, _event: Optional[wx.CommandEvent] = None) -> None:

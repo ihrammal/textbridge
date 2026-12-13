@@ -1,3 +1,13 @@
+# TextBridge 2.0.0 — 13 December 2026
+
+The Python/wxPython rewrite is released and replaces TextBridge 1.1.
+
+- Version 2.0.0 (was 2.0.0 Alpha 1). TextBridge 1.1 offers it as an update.
+- In-place upgrade: settings, licence, trial records and OCR cache use the normal `TextBridge`
+  folders, so 1.1 settings are kept. The Alpha's saved licence is copied once and its settings fill
+  in missing values. The trial registry record is `HKCU\Software\TextBridge`.
+- The installer offers to remove TextBridge 1.1 at the end of setup (English and Arabic).
+
 # TextBridge 2.0.0a1 — Python/wxPython rewrite (unpublished alpha)
 
 This alpha is a full rewrite of the published Free `v1.1.0.1` application in Python with wxPython. It is not published, tagged or uploaded. It is prepared for the owner's NVDA test.
