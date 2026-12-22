@@ -290,6 +290,57 @@ class UpdateTests(unittest.TestCase):
         with self.assertRaises(updates.UpdateError):
             updates.launch_installer(self.folder / "missing.exe")
 
+    def test_streaming_download_verifies_and_discards_bad_data(self):
+        from unittest import mock
+
+        class FakeResponse:
+            def __init__(self, chunks, status=200):
+                self._chunks = list(chunks)
+                self.status = status
+
+            def read(self, _size=-1):
+                return self._chunks.pop(0) if self._chunks else b""
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args):
+                return False
+
+        body = b"chunk-one-" + b"chunk-two"
+        digest = hashlib.sha256(body).hexdigest()
+        info = updates.UpdateInfo("2.0.1", "", "https://example.com/TextBridge.exe", digest, len(body))
+        target = self.folder / "stream" / "TextBridge.exe"
+        with mock.patch("urllib.request.urlopen", return_value=FakeResponse([b"chunk-one-", b"chunk-two"])):
+            saved = updates.download_update(info, target)
+        self.assertEqual(saved, target)
+        self.assertEqual(target.read_bytes(), body)
+        self.assertFalse(target.with_suffix(".exe.part").exists())
+
+        bad_target = self.folder / "stream" / "bad.exe"
+        with mock.patch("urllib.request.urlopen", return_value=FakeResponse([b"wrong"])):
+            with self.assertRaises(updates.UpdateError):
+                updates.download_update(info, bad_target)
+        self.assertFalse(bad_target.exists())
+        self.assertFalse(bad_target.with_suffix(".exe.part").exists())
+
+        # Cancellation mid-stream removes the partial file.
+        cancel_target = self.folder / "stream" / "cancel.exe"
+        token = CancellationToken()
+
+        class CancellingResponse(FakeResponse):
+            def read(self, _size=-1):
+                chunk = super().read(_size)
+                if chunk:
+                    token.cancel()
+                return chunk
+
+        with mock.patch("urllib.request.urlopen", return_value=CancellingResponse([b"part1", b"part2"])):
+            with self.assertRaises(OperationCancelled):
+                updates.download_update(info, cancel_target, token=token)
+        self.assertFalse(cancel_target.exists())
+        self.assertFalse(cancel_target.with_suffix(".exe.part").exists())
+
 
 @unittest.skipUnless(credentials.available(), "Windows Credential Manager is not available")
 class CredentialTests(unittest.TestCase):

@@ -8,5 +8,8 @@
 #   It is optional at run time: without it every message still appears in the status text area.
 wxPython>=4.2
 cryptography>=42
+Pillow>=10
+reportlab>=4
+python-bidi>=0.5
 packaging>=24
 prismatoid>=0.18

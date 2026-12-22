@@ -13,6 +13,9 @@ license = { text = "See LICENSE; free for noncommercial use" }
 dependencies = [
   "wxPython>=4.2",
   "cryptography>=42",
+  "Pillow>=10",
+  "reportlab>=4",
+  "python-bidi>=0.5",
   "packaging>=24",
   "prismatoid>=0.18",
 ]

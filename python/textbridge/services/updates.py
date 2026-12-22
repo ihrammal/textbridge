@@ -181,29 +181,77 @@ def download_update(info: UpdateInfo, destination: Path,
                              "verify it. The update was not downloaded."))
     url = _require_https(info.download_url)
     destination = Path(destination)
+    expected = info.sha256.lower()
     if token is not None:
         token.raise_if_cancelled()
-    status, body = (opener or _default_opener)(url, {"User-Agent": "TextBridge"}, timeout)
-    if token is not None:
-        token.raise_if_cancelled()
-    if status != 200:
-        raise UpdateError(tr("The update download returned HTTP {0}. Nothing was installed.", status))
-    if not body:
+
+    if opener is not None:
+        status, body = opener(url, {"User-Agent": "TextBridge"}, timeout)
+        if token is not None:
+            token.raise_if_cancelled()
+        if status != 200:
+            raise UpdateError(tr("The update download returned HTTP {0}. Nothing was installed.", status))
+        if not body:
+            raise UpdateError(tr("The downloaded update was empty. Nothing was installed."))
+        if hashlib.sha256(body).hexdigest() != expected:
+            raise UpdateError(tr("The downloaded update did not match its published SHA-256 fingerprint. "
+                                 "It was discarded and nothing was installed."))
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        temporary = destination.with_suffix(destination.suffix + ".part")
+        try:
+            temporary.write_bytes(body)
+            os.replace(temporary, destination)
+        except OSError as error:
+            try:
+                temporary.unlink()
+            except OSError:
+                pass
+            raise UpdateError(tr("The update could not be saved. Check that the folder is writable.")) from error
+        return destination
+
+    # Stream directly to disk so large installers do not have to fit in RAM.
+    request = urllib.request.Request(url, headers={"User-Agent": "TextBridge"}, method="GET")
+    temporary = destination.with_suffix(destination.suffix + ".part")
+    digest = hashlib.sha256()
+    total = 0
+    try:
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        with urllib.request.urlopen(request, timeout=timeout) as response, temporary.open("wb") as stream:
+            if int(response.status) != 200:
+                raise UpdateError(tr("The update download returned HTTP {0}. Nothing was installed.",
+                                     int(response.status)))
+            while chunk := response.read(1024 * 1024):
+                if token is not None:
+                    token.raise_if_cancelled()
+                digest.update(chunk)
+                stream.write(chunk)
+                total += len(chunk)
+    except urllib.error.HTTPError as error:
+        temporary.unlink(missing_ok=True)
+        raise UpdateError(tr("The update download returned HTTP {0}. Nothing was installed.",
+                             int(error.code))) from error
+    except (urllib.error.URLError, TimeoutError) as error:
+        temporary.unlink(missing_ok=True)
+        raise UpdateError(tr("TextBridge could not reach the update service. You can keep using the "
+                             "installed version offline.")) from error
+    except OSError as error:
+        temporary.unlink(missing_ok=True)
+        raise UpdateError(tr("The update could not be saved. Check that the folder is writable.")) from error
+    except BaseException:
+        temporary.unlink(missing_ok=True)
+        raise
+
+    if total == 0:
+        temporary.unlink(missing_ok=True)
         raise UpdateError(tr("The downloaded update was empty. Nothing was installed."))
-    digest = hashlib.sha256(body).hexdigest()
-    if digest != info.sha256.lower():
+    if digest.hexdigest() != expected:
+        temporary.unlink(missing_ok=True)
         raise UpdateError(tr("The downloaded update did not match its published SHA-256 fingerprint. "
                              "It was discarded and nothing was installed."))
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    temporary = destination.with_suffix(destination.suffix + ".part")
     try:
-        temporary.write_bytes(body)
         os.replace(temporary, destination)
     except OSError as error:
-        try:
-            temporary.unlink()
-        except OSError:
-            pass
+        temporary.unlink(missing_ok=True)
         raise UpdateError(tr("The update could not be saved. Check that the folder is writable.")) from error
     return destination
 
