@@ -37,3 +37,7 @@ where = ["python"]
 
 [tool.setuptools.package-data]
 textbridge = ["resources/*.json", "resources/*.txt"]
+
+[tool.pytest.ini_options]
+testpaths = ["python/tests"]
+norecursedirs = ["runtime", "build", "dist"]
