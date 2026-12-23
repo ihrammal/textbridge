@@ -64,7 +64,7 @@ _FIELDS: list[tuple[str, str, Any]] = [
     ("open_ai_model", "OpenAiModel", "gpt-5.6-terra"),
     ("api_provider", "ApiProvider", "None"),
     ("update_feed_url", "UpdateFeedUrl",
-     "https://api.github.com/repos/ihrammal/textbridge/releases/latest"),
+     "https://api.github.com/repos/ihrammal/textbridge/releases"),
 ]
 _BY_FILE_NAME = {file_name: (name, default) for name, file_name, default in _FIELDS}
 

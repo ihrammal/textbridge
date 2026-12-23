@@ -93,7 +93,7 @@ def current_version() -> str:
 def check_for_update(feed_url: Optional[str] = None, version: Optional[str] = None,
                      opener: Optional[Opener] = None, timeout: float = 20.0) -> Optional[UpdateInfo]:
     """Returns information about a newer version, or None when this copy is current."""
-    url = _require_https(feed_url or "https://api.github.com/repos/ihrammal/textbridge/releases/latest")
+    url = _require_https(feed_url or "https://api.github.com/repos/ihrammal/textbridge/releases")
     status, body = (opener or _default_opener)(url, {"Accept": "application/vnd.github+json",
                                                      "User-Agent": "TextBridge"}, timeout)
     if status == 404:
@@ -104,9 +104,25 @@ def check_for_update(feed_url: Optional[str] = None, version: Optional[str] = No
         data = json.loads(body.decode("utf-8-sig", errors="replace"))
     except ValueError as error:
         raise UpdateError(tr("The update service returned an unreadable answer.")) from error
-    if not isinstance(data, dict):
+    if isinstance(data, list):
+        if "/releases" not in urllib.parse.urlparse(url).path.rstrip("/"):
+            raise UpdateError(tr("The update service returned an unexpected answer."))
+        candidates = []
+        for release in data:
+            if isinstance(release, dict) and not release.get("draft"):
+                candidate = _parse_release(release)
+                if candidate is not None:
+                    candidates.append(candidate)
+        if not candidates:
+            return None
+        try:
+            info = max(candidates, key=lambda item: Version(item.version))
+        except InvalidVersion:
+            raise UpdateError(tr("The update service returned an unexpected answer."))
+    elif isinstance(data, dict):
+        info = _parse_release(data)
+    else:
         raise UpdateError(tr("The update service returned an unexpected answer."))
-    info = _parse_release(data)
     if info is None:
         return None
     if not is_newer(info.version, version or current_version()):

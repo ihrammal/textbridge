@@ -1,6 +1,8 @@
 # TextBridge automatic update hosting
 
-The canonical feed is https://api.github.com/repos/ihrammal/textbridge/releases/latest.
+The canonical feed is https://api.github.com/repos/ihrammal/textbridge/releases.
+This feed enumerates published releases (including prereleases) so older installations can
+discover newer prereleases and the updater can select the highest published version.
 The owner selected the original clear-read feed on 20 October 2026 and requested
 the repository rename on 21 October 2026. Existing blank feed settings migrate
 to this address. The app asks permission before downloading; No cancels without

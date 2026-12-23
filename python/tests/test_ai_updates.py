@@ -229,6 +229,36 @@ class UpdateTests(unittest.TestCase):
         self.assertTrue(info.can_verify)
         self.assertEqual(info.notes, "Release notes")
 
+    def test_github_releases_feed_can_discover_a_prerelease(self):
+        payload = json.dumps([
+            {
+                "tag_name": "v2.0.0-alpha1",
+                "body": "Alpha",
+                "html_url": "https://github.com/example/textbridge/releases/tag/v2.0.0-alpha1",
+                "prerelease": True,
+                "assets": [
+                    {"name": "TextBridge-Setup-2.0.0-alpha1.exe",
+                     "browser_download_url": "https://example.com/TextBridge-alpha.exe",
+                     "digest": "sha256:" + "c" * 64, "size": 123},
+                ],
+            },
+            {
+                "tag_name": "v1.1.0.1",
+                "assets": [
+                    {"name": "TextBridge-Setup-1.1.0.1.exe",
+                     "browser_download_url": "https://example.com/TextBridge.exe",
+                     "digest": "sha256:" + "d" * 64, "size": 100},
+                ],
+            },
+        ]).encode()
+        info = updates.check_for_update(
+            "https://api.github.com/repos/x/y/releases", version="1.1.0.1",
+            opener=lambda *_args: (200, payload),
+        )
+        self.assertIsNotNone(info)
+        self.assertEqual(info.version, "2.0.0-alpha1")
+        self.assertEqual(info.download_url, "https://example.com/TextBridge-alpha.exe")
+
     def test_feed_errors_are_reported(self):
         for status, marker in ((404, "did not find"), (500, "HTTP 500")):
             with self.subTest(status=status):

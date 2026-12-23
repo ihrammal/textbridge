@@ -382,7 +382,7 @@ class AppSettingsDialog(AccessibleDialog):
         self.settings.set("PreferDigitalPdfText", self.prefer_pdf_text.GetValue())
         self.settings.set("OfflineOnlyMode", self.offline_only.GetValue())
         self.settings.set("CheckUpdatesOnStartup", self.check_updates.GetValue())
-        self.settings.set("UpdateFeedUrl", feed or "https://api.github.com/repos/ihrammal/textbridge/releases/latest")
+        self.settings.set("UpdateFeedUrl", feed or "https://api.github.com/repos/ihrammal/textbridge/releases")
         if not self.settings.save():
             message = tr("The settings could not be saved. Check that your Windows profile is writable, then try again.")
             self.status.say(message, speak=False)
