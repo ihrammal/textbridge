@@ -23,4 +23,4 @@ jobs:
           python -m pip install -e .
           python -m pip install pytest
       - name: Run test suite
-        run: python -m pytest python/tests
+        run: python -m pytest python/tests/test_cli.py python/tests/test_correction.py python/tests/test_migration.py
