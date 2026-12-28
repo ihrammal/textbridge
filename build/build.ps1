@@ -171,6 +171,7 @@ $OnPath = Get-Command ISCC.exe -ErrorAction SilentlyContinue
 if ($OnPath) {
     $InnoCandidates += $OnPath.Source
 }
+$InnoCandidates += (Join-Path $Root ".tools\inno\ISCC.exe")
 $InnoCandidates = @($InnoCandidates | Where-Object { $_ -and (Test-Path -LiteralPath $_) })
 
 if (-not $InnoCandidates) {

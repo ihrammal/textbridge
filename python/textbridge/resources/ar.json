@@ -1212,5 +1212,11 @@
   "Paste or type the license key and press Enter. You can paste the whole email; spaces, line breaks and the text around the key do not matter.": "الصق مفتاح الترخيص أو اكتبه واضغط Enter. يمكنك لصق الرسالة كاملة؛ المسافات وفواصل الأسطر والنص المحيط بالمفتاح لا تهم.",
   "Project page on GitHub": "صفحة المشروع على GitHub",
   "Links": "الروابط",
-  "Opens {0} in your web browser or email program.": "يفتح {0} في متصفّحك أو برنامج البريد."
+  "Opens {0} in your web browser or email program.": "يفتح {0} في متصفّحك أو برنامج البريد.",
+  "Update Now": "تحديث الآن",
+  "Update Available": "يتوفر تحديث",
+  "Update TextBridge to version {0} now? TextBridge will download it, check its SHA-256 fingerprint, install it automatically, and restart. Your settings, files and license are kept.": "هل تريد تحديث TextBridge إلى الإصدار {0} الآن؟ سيقوم TextBridge بتنزيله والتحقق من بصمة SHA-256 وتثبيته تلقائيًا ثم إعادة التشغيل. تبقى إعداداتك وملفاتك وترخيصك محفوظة.",
+  "TextBridge {0} is available. Update now? TextBridge will download it, check its SHA-256 fingerprint, install it automatically, and restart. Your settings, files and license are kept.": "يتوفر الإصدار {0} من TextBridge. هل تريد التحديث الآن؟ سيقوم TextBridge بتنزيله والتحقق من بصمة SHA-256 وتثبيته تلقائيًا ثم إعادة التشغيل. تبقى إعداداتك وملفاتك وترخيصك محفوظة.",
+  "Downloading and installing version {0}. TextBridge will restart automatically.": "جارٍ تنزيل الإصدار {0} وتثبيته. سيعاد تشغيل TextBridge تلقائيًا.",
+  "Update verified. Installing and restarting TextBridge now.": "تم التحقق من التحديث. جارٍ التثبيت وإعادة تشغيل TextBridge الآن."
 }

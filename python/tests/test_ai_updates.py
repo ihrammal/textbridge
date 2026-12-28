@@ -320,6 +320,20 @@ class UpdateTests(unittest.TestCase):
         with self.assertRaises(updates.UpdateError):
             updates.launch_installer(self.folder / "missing.exe")
 
+    def test_launch_installer_silent_passes_relaunch_flags(self):
+        from unittest import mock
+
+        installer = self.folder / "TextBridge-Setup-2.0.1.exe"
+        installer.write_bytes(b"exe")
+        log_path = self.folder / "logs" / "update.log"
+        with mock.patch("textbridge.services.updates.subprocess.Popen") as popen:
+            updates.launch_installer(installer, silent=True, relaunch=True, log_path=log_path)
+        args = popen.call_args.args[0]
+        self.assertEqual(args[0], str(installer))
+        for flag in ("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CLOSEAPPLICATIONS", "/RELAUNCH=1"):
+            self.assertIn(flag, args)
+        self.assertIn(f"/LOG={log_path}", args)
+
     def test_streaming_download_verifies_and_discards_bad_data(self):
         from unittest import mock
 

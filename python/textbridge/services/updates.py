@@ -15,6 +15,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -272,12 +273,40 @@ def download_update(info: UpdateInfo, destination: Path,
     return destination
 
 
-def launch_installer(path: Path) -> None:
+def launch_installer(
+    path: Path,
+    *,
+    silent: bool = False,
+    relaunch: bool = False,
+    log_path: Optional[Path] = None,
+) -> None:
     """Runs the verified installer after the user explicitly chose to install it."""
     path = Path(path)
     if not path.is_file():
         raise UpdateError(tr("The downloaded installer is no longer on this computer."))
     try:
-        os.startfile(str(path))  # type: ignore[attr-defined]
+        if not silent:
+            os.startfile(str(path))  # type: ignore[attr-defined]
+            return
+        args = [
+            str(path),
+            "/VERYSILENT",
+            "/SUPPRESSMSGBOXES",
+            "/NORESTART",
+            "/CLOSEAPPLICATIONS",
+        ]
+        if log_path is not None:
+            log_path = Path(log_path)
+            log_path.parent.mkdir(parents=True, exist_ok=True)
+            args.append(f"/LOG={log_path}")
+        if relaunch:
+            args.append("/RELAUNCH=1")
+        creationflags = 0
+        if os.name == "nt":
+            creationflags = (
+                getattr(subprocess, "DETACHED_PROCESS", 0x00000008)
+                | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x00000200)
+            )
+        subprocess.Popen(args, cwd=str(path.parent), close_fds=True, creationflags=creationflags)
     except OSError as error:
         raise UpdateError(tr("The installer could not be started. Open it from the downloads folder instead.")) from error

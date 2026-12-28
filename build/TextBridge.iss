@@ -130,6 +130,7 @@ Name: "{autodesktop}\TextBridge"; Filename: "{app}\{#MyAppExeName}"; Tasks: desk
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,TextBridge}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#MyAppExeName}"; Flags: nowait; Check: ShouldRelaunch
 
 [UninstallDelete]
 ; Only generated files inside the program folder. Customer settings, recognized documents and the
@@ -140,6 +141,11 @@ Type: files; Name: "{app}\INSTALLED-COMPONENTS.txt"
 Type: filesandordirs; Name: "{app}\paddle\python\Lib\site-packages\PIL\__pycache__"
 
 [Code]
+function ShouldRelaunch: Boolean;
+begin
+  Result := ExpandConstant('{param:RELAUNCH|0}') = '1';
+end;
+
 function YesNoText(Value: Boolean): String;
 begin
   if Value then Result := 'Yes' else Result := 'No';

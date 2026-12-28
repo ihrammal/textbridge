@@ -19,11 +19,14 @@ from ..a11y import call_after_if_alive
 class UpdateDialog(AccessibleDialog):
     """Checks, then lets the customer choose whether to download and install."""
 
-    def __init__(self, parent: Optional[wx.Window], announcer: Announcer, feed_url: str) -> None:
+    def __init__(self, parent: Optional[wx.Window], announcer: Announcer, feed_url: str,
+                 *, prefetched_info: Optional[updates.UpdateInfo] = None,
+                 auto_download: bool = False) -> None:
         super().__init__(parent, tr("Check for Updates"), announcer)
         self._feed_url = feed_url
-        self._info: Optional[updates.UpdateInfo] = None
+        self._info: Optional[updates.UpdateInfo] = prefetched_info
         self._download: Optional[Path] = None
+        self._auto_download = auto_download
         self._busy = False
         panel = wx.Panel(self)
         status_label = make_label(panel, tr("Update status"))
@@ -33,8 +36,9 @@ class UpdateDialog(AccessibleDialog):
         self.progress = wx.Gauge(panel, range=100)
         set_accessible_name(self.progress, tr("Update progress"))
         self.status = StatusBox(panel, announcer)
-        self.download_button = wx.Button(panel, label=tr("Download Update"))
+        self.download_button = wx.Button(panel, label=tr("Update Now"))
         self.install_button = wx.Button(panel, label=tr("Run Installer"))
+        self.install_button.Hide()
         self.close_button = wx.Button(panel, label=tr("Close"))
         for button in (self.download_button, self.install_button, self.close_button):
             set_accessible_name(button, button.GetLabel())
@@ -64,7 +68,13 @@ class UpdateDialog(AccessibleDialog):
         self.download_button.Bind(wx.EVT_BUTTON, self._on_download)
         self.install_button.Bind(wx.EVT_BUTTON, self._on_install)
         self.close_button.Bind(wx.EVT_BUTTON, lambda _e: self.EndModal(wx.ID_CANCEL))
-        call_after_if_alive(self, self._start_check)
+        if self._info is not None:
+            if self._auto_download and self._info.can_verify:
+                call_after_if_alive(self, self._begin_download)
+            else:
+                call_after_if_alive(self, self._checked, self._info, None)
+        else:
+            call_after_if_alive(self, self._start_check)
 
     def _set_busy(self, busy: bool) -> None:
         self._busy = busy
@@ -113,14 +123,23 @@ class UpdateDialog(AccessibleDialog):
     def _on_download(self, _event: wx.CommandEvent) -> None:
         if self._info is None:
             return
-        if not confirm(self, tr("Download TextBridge {0} now? The download is checked against its "
-                                "published SHA-256 fingerprint before it can be opened.", self._info.version),
-                       tr("Download Update")):
+        if not confirm(self, tr("Update TextBridge to version {0} now? TextBridge will download it, "
+                                "check its SHA-256 fingerprint, install it automatically, and restart. "
+                                "Your settings, files and license are kept.", self._info.version),
+                       tr("Update Now")):
+            return
+        self._begin_download()
+
+    def _begin_download(self) -> None:
+        if self._info is None:
             return
         self._set_busy(True)
         self.download_button.Enable(False)
         self.progress.SetValue(10)
-        self.status.say(tr("Downloading the update..."))
+        message = tr("Downloading and installing version {0}. TextBridge will restart automatically.",
+                     self._info.version)
+        self.status_box.ChangeValue(message)
+        self.status.say(message)
         info = self._info
         suffix = os.path.splitext(info.download_url.split("?")[0])[1] or ".exe"
         target = local_data_dir() / "updates" / f"TextBridge-{info.version}{suffix}"
@@ -144,30 +163,33 @@ class UpdateDialog(AccessibleDialog):
             return
         self._download = path
         self.progress.SetValue(100)
-        message = tr("The update was downloaded and verified. Choose Run Installer to install it. "
-                     "Your settings, files and license are kept.")
+        message = tr("Update verified. Installing and restarting TextBridge now.")
         self.status_box.ChangeValue(message)
         self.status.say(message)
-        self.install_button.Enable(True)
-        self.install_button.SetFocus()
+        self._launch_and_close()
 
-    def _on_install(self, _event: wx.CommandEvent) -> None:
+    def _launch_and_close(self) -> None:
         if self._download is None:
             return
-        if not confirm(self, tr("Start the verified installer now? TextBridge will close during the "
-                                "installation. Your settings, recognized files and license are kept."),
-                       tr("Run Installer")):
-            return
+        log_path = self._download.parent / "update.log"
         try:
-            updates.launch_installer(self._download)
+            updates.launch_installer(self._download, silent=True, relaunch=True, log_path=log_path)
             self.EndModal(wx.ID_OK)
         except Exception as error:
+            self.install_button.Show()
+            self.install_button.Enable(True)
             self.status_box.ChangeValue(str(error))
             notify(self, str(error))
 
+    def _on_install(self, _event: wx.CommandEvent) -> None:
+        self._launch_and_close()
 
-def show_update_dialog(parent: Optional[wx.Window], announcer: Announcer, feed_url: str) -> int:
-    dialog = UpdateDialog(parent, announcer, feed_url)
+
+def show_update_dialog(parent: Optional[wx.Window], announcer: Announcer, feed_url: str,
+                       *, prefetched_info: Optional[updates.UpdateInfo] = None,
+                       auto_download: bool = False) -> int:
+    dialog = UpdateDialog(parent, announcer, feed_url,
+                          prefetched_info=prefetched_info, auto_download=auto_download)
     try:
         return dialog.ShowModal()
     finally:

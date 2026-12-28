@@ -762,6 +762,10 @@ class MainFrame(wx.Frame):
         event.Skip()
 
     def _on_close(self, event: wx.CloseEvent) -> None:
+        if getattr(self, "_updating", False):
+            self._closing = True
+            event.Skip()
+            return
         if self._recognition_token is not None or self._export_token is not None:
             if not confirm(self, tr("A recognition or export is running. Stop it and close TextBridge? "
                                     "Finished pages and files are kept.")):
@@ -1745,7 +1749,11 @@ class MainFrame(wx.Frame):
         self._save_table_export("xlsx")
 
     def on_updates(self, _event: Optional[wx.CommandEvent] = None) -> None:
-        show_update_dialog(self, self.announcer, str(self.settings.get("UpdateFeedUrl")))
+        result = show_update_dialog(self, self.announcer, str(self.settings.get("UpdateFeedUrl")))
+        if result == wx.ID_OK:
+            self._updating = True
+            self.Close()
+            return
         self.document.SetFocus()
 
     def check_updates_on_startup(self) -> None:
@@ -1772,8 +1780,29 @@ class MainFrame(wx.Frame):
     def _announce_update(self, info) -> None:
         if self._closing:
             return
-        self.status.say(tr("TextBridge {0} is available. Open Help, Check for Updates to review it.",
-                           info.version))
+        if info.can_verify:
+            question = tr(
+                "TextBridge {0} is available. Update now? TextBridge will download it, check its "
+                "SHA-256 fingerprint, install it automatically, and restart. Your settings, files "
+                "and license are kept.",
+                info.version,
+            )
+            if not confirm(self, question, tr("Update Available")):
+                self.status.say(tr("TextBridge {0} is available. Open Help, Check for Updates to review it.",
+                                   info.version))
+                return
+            if self._dirty and not self._confirm_discard():
+                return
+            result = show_update_dialog(
+                self, self.announcer, str(self.settings.get("UpdateFeedUrl")),
+                prefetched_info=info, auto_download=True,
+            )
+            if result == wx.ID_OK:
+                self._updating = True
+                self.Close()
+        else:
+            self.status.say(tr("TextBridge {0} is available. Open Help, Check for Updates to review it.",
+                               info.version))
 
     # ---------------------------------------------------------------- settings windows
 
